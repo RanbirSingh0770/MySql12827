@@ -1,0 +1,54 @@
+CREATE TABLE FeePayments (
+    payment_id INT PRIMARY KEY,
+    student_name VARCHAR(100) NOT NULL,
+    amount DECIMAL(10,2) CHECK (amount > 0),
+    payment_date DATE
+);
+BEGIN TRANSACTION;
+
+INSERT INTO FeePayments VALUES (1, 'Ashish', 5000.00, '2024-06-01');
+INSERT INTO FeePayments VALUES (2, 'Smaran', 4500.00, '2024-06-02');
+INSERT INTO FeePayments VALUES (3, 'Vaibhav', 5500.00, '2024-06-03');
+
+COMMIT;
+
+-- Check inserted records
+SELECT * FROM FeePayments;
+BEGIN TRANSACTION;
+
+-- First insert valid record
+INSERT INTO FeePayments VALUES (7, 'Sneha', 4700.00, '2024-06-08');
+
+-- Now try invalid insert (duplicate ID + negative amount)
+INSERT INTO FeePayments VALUES (1, 'Ashish', -2000.00, '2024-06-09');
+
+ROLLBACK;
+
+-- Verify no new records from this transaction
+SELECT * FROM FeePayments;
+BEGIN TRANSACTION;
+
+-- Valid insert
+INSERT INTO FeePayments VALUES (8, 'Arjun', 4900.00, '2024-06-09');
+
+-- Invalid insert (NULL student_name violates NOT NULL)
+INSERT INTO FeePayments VALUES (9, NULL, 4000.00, '2024-06-10');
+
+ROLLBACK;
+
+-- Verify no partial data
+SELECT * FROM FeePayments;
+-- Atomicity: Already shown (all or nothing)
+-- Consistency: Table constraints ensure valid data
+-- Isolation: Run below in two sessions if supported
+-- Durability: Once COMMIT is done, data persists
+
+BEGIN TRANSACTION;
+
+INSERT INTO FeePayments VALUES (10, 'Kiran', 5100.00, '2024-06-11');
+INSERT INTO FeePayments VALUES (11, 'Meena', 4800.00, '2024-06-12');
+
+COMMIT;
+
+-- Verify final state
+SELECT * FROM FeePayments;
